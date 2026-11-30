@@ -1,0 +1,1586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tasty – Easy Recipes & Shopping List</title>
+<style>
+:root{
+  --bg:#fff;
+  --fg:#1d1d1f;
+  --mut:#6b6b73;
+  --card:#f4f4f7;
+  --card2:#ececf1;
+  --line:#e4e4ea;
+  --acc:#ff4d6d;
+  --acc-soft:rgba(255,77,109,.12);
+  --ok:#1f9d55;
+  --warn:#d97706;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#141416;
+    --fg:#f2f2f5;
+    --mut:#9a9aa3;
+    --card:#202025;
+    --card2:#28282f;
+    --line:#2d2d34;
+    --acc-soft:rgba(255,77,109,.18);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#141416;
+  --fg:#f2f2f5;
+  --mut:#9a9aa3;
+  --card:#202025;
+  --card2:#28282f;
+  --line:#2d2d34;
+  --acc-soft:rgba(255,77,109,.18);
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--fg);
+  font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  padding-bottom:84px;
+}
+body::before{
+  content:"";
+  position:fixed;
+  inset:0 0 auto;
+  height:env(safe-area-inset-top,0px);
+  background:var(--bg);
+  z-index:10;
+}
+header{
+  position:sticky;
+  top:env(safe-area-inset-top,0px);
+  background:var(--bg);
+  z-index:9;
+  padding:12px 16px;
+  border-bottom:1px solid var(--line);
+}
+.hdr-top{
+  max-width:1000px;
+  margin:0 auto;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+.hdr-actions{display:flex;align-items:center;gap:8px}
+.logo{
+  font-weight:900;
+  font-size:26px;
+  letter-spacing:-1px;
+  color:var(--acc);
+  text-decoration:none;
+  cursor:pointer;
+}
+.search-wrap{max-width:1000px;margin:8px auto 0}
+.search,.inp,.sel,.ta{
+  width:100%;
+  padding:10px 14px;
+  border-radius:12px;
+  border:1px solid var(--line);
+  background:var(--card);
+  color:var(--fg);
+  font:inherit;
+}
+.search{margin-top:0;padding:11px 14px}
+.ta{resize:vertical;min-height:68px}
+main{max-width:1000px;margin:0 auto;padding:14px 16px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{
+  flex:none;
+  border:1px solid var(--line);
+  background:var(--card);
+  color:var(--fg);
+  border-radius:99px;
+  padding:6px 14px;
+  font:inherit;
+  font-size:14px;
+  cursor:pointer;
+}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.card{
+  background:var(--card);
+  border-radius:16px;
+  overflow:hidden;
+  cursor:pointer;
+  border:1px solid var(--line);
+  transition:transform .12s ease;
+}
+.card:hover{transform:translateY(-2px)}
+.thumb{
+  height:145px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:64px;
+  position:relative;
+  overflow:hidden;
+}
+.photo-img{width:100%;height:100%;object-fit:cover;display:block}
+.photo-preview{width:100%;max-height:180px;object-fit:cover;border-radius:12px;margin-bottom:8px;display:block}
+.badge{
+  position:absolute;
+  left:10px;
+  bottom:10px;
+  background:rgba(0,0,0,.62);
+  color:#fff;
+  font-size:12px;
+  padding:2px 9px;
+  border-radius:99px;
+}
+.badge-r{
+  position:absolute;
+  right:10px;
+  top:10px;
+  background:rgba(0,0,0,.62);
+  color:#fff;
+  font-size:12px;
+  padding:2px 8px;
+  border-radius:99px;
+}
+.cb{padding:12px 14px}
+.cb h3{margin:0 0 4px;font-size:17px;line-height:1.25}
+.mut{color:var(--mut);font-size:14px}
+.btn{
+  border:0;
+  background:var(--acc);
+  color:#fff;
+  border-radius:12px;
+  padding:10px 16px;
+  font:inherit;
+  font-weight:600;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+}
+.btn.sm{padding:6px 11px;font-size:13px;border-radius:10px}
+.btn.alt{background:var(--card);color:var(--fg);border:1px solid var(--line)}
+.btn.danger{background:transparent;color:#e11d48;border:1px solid rgba(225,29,72,.35)}
+.hero{
+  border-radius:20px;
+  height:210px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:96px;
+  margin-bottom:12px;
+  position:relative;
+  overflow:hidden;
+}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.between{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+ul.ing{list-style:none;padding:0;margin:8px 0}
+.ing li,.li{
+  padding:10px 0;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  gap:10px;
+  align-items:center;
+}
+.ing li label{display:flex;align-items:center;gap:10px;flex:1;cursor:pointer}
+input[type="checkbox"]{width:18px;height:18px;accent-color:var(--acc);cursor:pointer;flex:none}
+.step{display:flex;gap:12px;padding:10px 0;cursor:pointer}
+.step b{
+  flex:none;
+  width:30px;
+  height:30px;
+  border-radius:50%;
+  background:var(--acc);
+  color:#fff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.step.done p{text-decoration:line-through;opacity:.5}
+.step p{margin:0}
+.done .li-txt{text-decoration:line-through;opacity:.5}
+.pill{
+  display:inline-block;
+  font-size:12px;
+  padding:2px 8px;
+  border-radius:99px;
+  background:var(--acc-soft);
+  color:var(--acc);
+  font-weight:600;
+}
+.sec-title{
+  font-size:13px;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.05em;
+  color:var(--mut);
+  margin:18px 0 6px;
+}
+.prog{
+  height:8px;
+  border-radius:99px;
+  background:var(--card2);
+  overflow:hidden;
+  margin:8px 0 14px;
+}
+.prog>div{height:100%;background:var(--acc);transition:width .2s ease}
+.panel{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:16px;
+  margin-bottom:16px;
+}
+.field{margin-bottom:14px}
+.field>label{display:block;font-size:13px;font-weight:700;margin-bottom:6px;color:var(--mut)}
+.cols-3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ing-row{display:grid;grid-template-columns:80px 95px 1fr auto;gap:8px;margin-bottom:8px;align-items:center}
+.step-row{display:grid;grid-template-columns:28px 1fr auto;gap:8px;margin-bottom:8px;align-items:start}
+.step-num{
+  width:28px;
+  height:28px;
+  border-radius:50%;
+  background:var(--acc);
+  color:#fff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:700;
+  font-size:14px;
+  margin-top:6px;
+}
+.swatches{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.swatch{
+  width:30px;
+  height:30px;
+  border-radius:50%;
+  border:2px solid transparent;
+  cursor:pointer;
+}
+.swatch.on{border-color:var(--fg);transform:scale(1.1)}
+.emoji-pick{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.emoji-btn{
+  border:1px solid var(--line);
+  background:var(--bg);
+  border-radius:10px;
+  padding:5px 8px;
+  font-size:20px;
+  cursor:pointer;
+}
+.emoji-btn.on{border-color:var(--acc);background:var(--acc-soft)}
+.err{
+  background:rgba(225,29,72,.1);
+  border:1px solid rgba(225,29,72,.35);
+  color:#e11d48;
+  padding:10px 14px;
+  border-radius:12px;
+  margin-bottom:12px;
+  font-size:14px;
+}
+.toast{
+  position:fixed;
+  left:50%;
+  bottom:82px;
+  transform:translateX(-50%);
+  background:var(--fg);
+  color:var(--bg);
+  padding:10px 16px;
+  border-radius:99px;
+  font-size:14px;
+  font-weight:600;
+  z-index:20;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  box-shadow:0 8px 24px rgba(0,0,0,.22);
+}
+.toast a{color:var(--acc);text-decoration:none}
+nav{
+  position:fixed;
+  left:0;
+  right:0;
+  bottom:0;
+  display:flex;
+  background:var(--bg);
+  border-top:1px solid var(--line);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  z-index:9;
+}
+nav a{
+  flex:1;
+  text-align:center;
+  padding:9px 0;
+  color:var(--mut);
+  text-decoration:none;
+  font-size:12px;
+  position:relative;
+}
+nav a.on{color:var(--acc);font-weight:700}
+nav a i{display:block;font-style:normal;font-size:20px;line-height:1.2}
+.nav-badge{
+  position:absolute;
+  top:5px;
+  left:calc(50% + 10px);
+  background:var(--acc);
+  color:#fff;
+  font-size:11px;
+  font-weight:700;
+  min-width:18px;
+  height:18px;
+  line-height:18px;
+  padding:0 5px;
+  border-radius:99px;
+}
+.stars button{background:none;border:0;font-size:26px;cursor:pointer;color:#f5a623;padding:0 2px}
+.empty{text-align:center;color:var(--mut);padding:42px 16px}
+@media (max-width:600px){
+  .cols-3{grid-template-columns:1fr 1fr}
+  .ing-row{grid-template-columns:68px 80px 1fr auto}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="hdr-top">
+    <a href="#home" class="logo">🍴 tasty</a>
+    <div class="hdr-actions">
+      <button class="btn sm" id="hdr-add">+ Add Recipe</button>
+      <button class="btn alt sm" id="theme-btn" title="Toggle dark/light theme">🌙</button>
+    </div>
+  </div>
+  <div class="search-wrap">
+    <input id="q" class="search" placeholder="Search recipes, tags, or ingredients…">
+  </div>
+</header>
+
+<main id="app"><div class="empty">Loading recipes…</div></main>
+
+<nav>
+  <a href="#home" id="n-home"><i>🏠</i>Home</a>
+  <a href="#add" id="n-add"><i>➕</i>Add Recipe</a>
+  <a href="#saved" id="n-saved"><i>❤️</i>Saved</a>
+  <a href="#list" id="n-list"><i>🛒</i>Shopping<span class="nav-badge" id="list-badge" style="display:none">0</span></a>
+</nav>
+
+<div id="toast-root"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const TAGS = ["All", "Dinner", "Dessert", "Vegetarian", "Quick", "Healthy", "Snacks"];
+const RECIPE_TAGS = TAGS.slice(1);
+const EMOJIS = ["🍝", "🍕", "🌮", "🥗", "🍛", "🍜", "🥞", "🥑", "🍫", "🐟", "🥔", "🍓", "🍲", "🍔", "🍪", "🍳"];
+const COLORS = ["#ffd9a8", "#d4eec0", "#ffe9a8", "#ffc2a1", "#d9b8a0", "#c9f0c0", "#f8c8dc", "#cce5ff"];
+const UNITS = ["", "g", "kg", "ml", "L", "tsp", "tbsp", "cup", "oz", "lb", "pinch", "cloves", "slices"];
+
+const STARTER_RECIPES = [
+  {
+    id: "creamy-garlic-pasta",
+    title: "Creamy Garlic Pasta",
+    emoji: "🍝",
+    color: "#ffd9a8",
+    photo: "images/creamy-garlic-pasta.jpg",
+    time: 25,
+    difficulty: "Easy",
+    tags: ["Dinner", "Quick"],
+    servings: 4,
+    desc: "Silky, garlicky pasta ready in under 30 minutes.",
+    ingredients: [
+      {n: "spaghetti", a: 400, u: "g"},
+      {n: "garlic cloves", a: 4, u: ""},
+      {n: "heavy cream", a: 240, u: "ml"},
+      {n: "grated parmesan", a: 80, u: "g"},
+      {n: "butter", a: 2, u: "tbsp"},
+      {n: "salt", a: 1, u: "tsp"}
+    ],
+    steps: [
+      "Boil the pasta in salted water until al dente; reserve a cup of pasta water.",
+      "Melt butter and sauté minced garlic for 1 minute.",
+      "Pour in cream and simmer 3 minutes, then stir in parmesan.",
+      "Toss in the pasta, loosening with pasta water. Serve hot."
+    ]
+  },
+  {
+    id: "loaded-avocado-toast",
+    title: "Loaded Avocado Toast",
+    emoji: "🥑",
+    color: "#d4eec0",
+    photo: "images/loaded-avocado-toast.jpg",
+    time: 10,
+    difficulty: "Easy",
+    tags: ["Vegetarian", "Quick", "Snacks"],
+    servings: 2,
+    desc: "Smashed avocado, chili flakes and a jammy egg.",
+    ingredients: [
+      {n: "sourdough slices", a: 2, u: ""},
+      {n: "ripe avocado", a: 1, u: ""},
+      {n: "eggs", a: 2, u: ""},
+      {n: "lemon juice", a: 1, u: "tsp"},
+      {n: "chili flakes", a: 1, u: "pinch"}
+    ],
+    steps: [
+      "Boil eggs for 7 minutes, cool and peel.",
+      "Toast the bread.",
+      "Mash avocado with lemon juice and salt.",
+      "Spread, top with halved eggs and chili flakes."
+    ]
+  },
+  {
+    id: "fluffy-banana-pancakes",
+    title: "Fluffy Banana Pancakes",
+    emoji: "🥞",
+    color: "#ffe9a8",
+    photo: "images/fluffy-banana-pancakes.jpg",
+    time: 20,
+    difficulty: "Easy",
+    tags: ["Dessert", "Quick", "Snacks"],
+    servings: 4,
+    desc: "Light pancakes sweetened by ripe bananas.",
+    ingredients: [
+      {n: "ripe bananas", a: 2, u: ""},
+      {n: "flour", a: 150, u: "g"},
+      {n: "milk", a: 200, u: "ml"},
+      {n: "egg", a: 1, u: ""},
+      {n: "baking powder", a: 2, u: "tsp"},
+      {n: "butter", a: 1, u: "tbsp"}
+    ],
+    steps: [
+      "Mash bananas and whisk with milk and egg.",
+      "Stir in flour and baking powder until just combined.",
+      "Cook ladlefuls in buttered pan until bubbles form; flip.",
+      "Serve with honey or berries."
+    ]
+  },
+  {
+    id: "chicken-tikka-bowls",
+    title: "Chicken Tikka Bowls",
+    emoji: "🍛",
+    color: "#ffc2a1",
+    photo: "images/chicken-tikka-bowls.jpg",
+    time: 40,
+    difficulty: "Medium",
+    tags: ["Dinner", "Healthy"],
+    servings: 4,
+    desc: "Spiced yogurt-marinated chicken over fluffy rice.",
+    ingredients: [
+      {n: "chicken breast", a: 600, u: "g"},
+      {n: "plain yogurt", a: 150, u: "g"},
+      {n: "tikka masala paste", a: 3, u: "tbsp"},
+      {n: "basmati rice", a: 300, u: "g"},
+      {n: "cucumber", a: 1, u: ""},
+      {n: "lemon", a: 1, u: ""}
+    ],
+    steps: [
+      "Marinate chicken in yogurt and paste for 20 minutes.",
+      "Cook rice according to package directions.",
+      "Pan-sear or grill the chicken 6 minutes per side.",
+      "Slice and serve over rice with cucumber and lemon."
+    ]
+  },
+  {
+    id: "fudgy-brownies",
+    title: "Fudgy Brownies",
+    emoji: "🍫",
+    color: "#d9b8a0",
+    photo: "images/fudgy-brownies.jpg",
+    time: 45,
+    difficulty: "Easy",
+    tags: ["Dessert", "Snacks"],
+    servings: 12,
+    desc: "Dense, chewy, crackly-topped chocolate brownies.",
+    ingredients: [
+      {n: "butter", a: 170, u: "g"},
+      {n: "sugar", a: 200, u: "g"},
+      {n: "eggs", a: 3, u: ""},
+      {n: "cocoa powder", a: 60, u: "g"},
+      {n: "flour", a: 70, u: "g"},
+      {n: "chocolate chips", a: 100, u: "g"}
+    ],
+    steps: [
+      "Heat oven to 175°C and line a square pan.",
+      "Melt butter, whisk in sugar, then eggs one at a time.",
+      "Fold in cocoa and flour, then the chocolate chips.",
+      "Bake 25 minutes. Cool before slicing."
+    ]
+  },
+  {
+    id: "veggie-stir-fry",
+    title: "Rainbow Veggie Stir-Fry",
+    emoji: "🥦",
+    color: "#c9f0c0",
+    photo: "images/veggie-stir-fry.jpg",
+    time: 20,
+    difficulty: "Easy",
+    tags: ["Vegetarian", "Healthy", "Quick"],
+    servings: 3,
+    desc: "Crisp vegetables in a glossy ginger-soy sauce.",
+    ingredients: [
+      {n: "broccoli florets", a: 2, u: "cup"},
+      {n: "bell pepper", a: 2, u: ""},
+      {n: "carrot", a: 2, u: ""},
+      {n: "soy sauce", a: 3, u: "tbsp"},
+      {n: "grated ginger", a: 1, u: "tbsp"},
+      {n: "sesame oil", a: 1, u: "tbsp"}
+    ],
+    steps: [
+      "Heat oil in a hot wok.",
+      "Stir-fry carrots and broccoli for 3 minutes.",
+      "Add peppers, ginger and soy sauce; cook 2 more minutes.",
+      "Finish with sesame oil and serve over rice or noodles."
+    ]
+  },
+  {
+    id: "honey-garlic-salmon",
+    title: "Honey Garlic Salmon",
+    emoji: "🐟",
+    color: "#ffc2a1",
+    photo: "images/honey-garlic-salmon.jpg",
+    time: 20,
+    difficulty: "Easy",
+    tags: ["Dinner", "Healthy", "Quick"],
+    servings: 2,
+    desc: "Caramelized honey-soy salmon fillets seared in one skillet.",
+    ingredients: [
+      {n: "salmon fillets", a: 2, u: ""},
+      {n: "honey", a: 2, u: "tbsp"},
+      {n: "soy sauce", a: 2, u: "tbsp"},
+      {n: "garlic cloves", a: 3, u: ""},
+      {n: "lemon juice", a: 1, u: "tbsp"},
+      {n: "olive oil", a: 1, u: "tbsp"}
+    ],
+    steps: [
+      "Pat salmon dry and season with salt and pepper.",
+      "Whisk honey, soy sauce, minced garlic and lemon juice.",
+      "Sear salmon in olive oil for 4 minutes, flip and pour in sauce.",
+      "Simmer 2–3 minutes while basting until glazed."
+    ]
+  },
+  {
+    id: "margherita-flatbread",
+    title: "Crispy Margherita Flatbread",
+    emoji: "🍕",
+    color: "#ffd9a8",
+    photo: "images/margherita-flatbread.jpg",
+    time: 20,
+    difficulty: "Easy",
+    tags: ["Vegetarian", "Dinner", "Quick"],
+    servings: 2,
+    desc: "Blistered flatbread with crushed tomatoes, mozzarella and basil.",
+    ingredients: [
+      {n: "naan or flatbread", a: 2, u: ""},
+      {n: "tomato sauce", a: 120, u: "ml"},
+      {n: "fresh mozzarella", a: 150, u: "g"},
+      {n: "fresh basil leaves", a: 10, u: ""},
+      {n: "olive oil", a: 1, u: "tbsp"}
+    ],
+    steps: [
+      "Preheat oven to 220°C and warm a baking sheet inside.",
+      "Brush flatbreads with olive oil and spread tomato sauce.",
+      "Top with torn mozzarella and bake 9–11 minutes until bubbly.",
+      "Scatter fresh basil over top and slice."
+    ]
+  },
+  {
+    id: "berry-yogurt-parfait",
+    title: "Berry Crunch Yogurt Parfait",
+    emoji: "🍓",
+    color: "#f8c8dc",
+    photo: "images/berry-yogurt-parfait.jpg",
+    time: 5,
+    difficulty: "Easy",
+    tags: ["Healthy", "Vegetarian", "Quick", "Snacks"],
+    servings: 2,
+    desc: "Layered Greek yogurt, juicy berries, honey and toasted granola.",
+    ingredients: [
+      {n: "Greek yogurt", a: 300, u: "g"},
+      {n: "mixed berries", a: 1, u: "cup"},
+      {n: "granola", a: 80, u: "g"},
+      {n: "honey", a: 2, u: "tbsp"}
+    ],
+    steps: [
+      "Spoon half the Greek yogurt into two glasses.",
+      "Layer with berries and granola.",
+      "Repeat layers and drizzle with honey."
+    ]
+  },
+  {
+    id: "crispy-garlic-potatoes",
+    title: "Crispy Smashed Potatoes",
+    emoji: "🥔",
+    color: "#ffe9a8",
+    photo: "images/crispy-garlic-potatoes.jpg",
+    time: 35,
+    difficulty: "Easy",
+    tags: ["Vegetarian", "Snacks", "Dinner"],
+    servings: 4,
+    desc: "Fluffy inside, golden-crisp outside with garlic herb butter.",
+    ingredients: [
+      {n: "baby potatoes", a: 700, u: "g"},
+      {n: "olive oil", a: 2, u: "tbsp"},
+      {n: "butter", a: 2, u: "tbsp"},
+      {n: "garlic powder", a: 1, u: "tsp"},
+      {n: "salt", a: 1, u: "tsp"}
+    ],
+    steps: [
+      "Boil baby potatoes in salted water for 15 minutes until fork-tender; drain.",
+      "Arrange on a greased tray and gently smash flat with a glass.",
+      "Brush with melted butter, olive oil, garlic powder and salt.",
+      "Roast at 220°C for 20 minutes until deeply crisp."
+    ]
+  }
+];
+
+const LS_RECIPES = "savory_recipes_v1";
+const LS_STATE = "savory_state_v1";
+const LS_THEME = "savory_theme_v1";
+
+let assets = null, db = null, stRef = null, ready = false, chain = Promise.resolve();
+let recipes = [], tag = "All", query = "", servings = {}, checked = {}, listGroup = "all";
+let st = { saved: [], list: [], rate: {} };
+let ingSelect = {}; // recipeId -> Set of selected ingredient indices
+let formDraft = null;
+let toastTimer = null;
+
+function applyTheme(t) {
+  if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t);
+  else document.documentElement.removeAttribute("data-theme");
+  const isDark = t === "dark" || (!t && matchMedia("(prefers-color-scheme:dark)").matches);
+  const btn = $("#theme-btn");
+  if (btn) btn.textContent = isDark ? "☀️" : "🌙";
+}
+applyTheme(localStorage.getItem(LS_THEME) || "");
+$("#theme-btn").onclick = () => {
+  const curDark = document.documentElement.getAttribute("data-theme") === "dark" ||
+    (!document.documentElement.getAttribute("data-theme") && matchMedia("(prefers-color-scheme:dark)").matches);
+  const next = curDark ? "light" : "dark";
+  localStorage.setItem(LS_THEME, next);
+  applyTheme(next);
+};
+
+function fmt(n) {
+  n = Math.round(Number(n) * 100) / 100;
+  return isNaN(n) ? "" : String(n);
+}
+
+function toast(msg, linkText, linkHash) {
+  clearTimeout(toastTimer);
+  const root = $("#toast-root");
+  root.innerHTML = `<div class="toast"><span>${esc(msg)}</span>${linkText ? `<a href="#${esc(linkHash)}">${esc(linkText)}</a>` : ""}</div>`;
+  toastTimer = setTimeout(() => { root.innerHTML = ""; }, 3000);
+}
+
+function loadLocalRecipes() {
+  try {
+    const raw = localStorage.getItem(LS_RECIPES);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        let updated = false;
+        const starterMap = new Map(STARTER_RECIPES.map(r => [r.id, r]));
+        parsed.forEach(r => {
+          const s = starterMap.get(r.id);
+          if (s && s.photo && !r.photo) {
+            r.photo = s.photo;
+            updated = true;
+          }
+        });
+        if (updated) saveLocalRecipes(parsed);
+        return parsed;
+      }
+    }
+  } catch {}
+  const seeded = JSON.parse(JSON.stringify(STARTER_RECIPES));
+  localStorage.setItem(LS_RECIPES, JSON.stringify(seeded));
+  return seeded;
+}
+
+function saveLocalRecipes(list) {
+  try { localStorage.setItem(LS_RECIPES, JSON.stringify(list)); } catch {}
+}
+
+function loadLocalState() {
+  try {
+    const raw = localStorage.getItem(LS_STATE);
+    if (raw) return Object.assign({ saved: [], list: [], rate: {} }, JSON.parse(raw));
+  } catch {}
+  return { saved: [], list: [], rate: {} };
+}
+
+function persist(skipRender) {
+  try { localStorage.setItem(LS_STATE, JSON.stringify(st)); } catch {}
+  if (stRef) {
+    chain = chain.then(() => stRef.set(st)).catch(() => {});
+  }
+  if (!skipRender) render();
+}
+
+function guessAisle(name) {
+  const s = String(name || "").toLowerCase();
+  if (/(avocado|banana|berry|berries|lemon|lime|cucumber|broccoli|pepper|carrot|potato|garlic|ginger|basil|onion|tomato|lettuce|spinach|apple|cilantro|herb)/.test(s)) return "Produce";
+  if (/(milk|cream|butter|yogurt|cheese|parmesan|mozzarella|egg)/.test(s)) return "Dairy & Eggs";
+  if (/(chicken|beef|pork|turkey|salmon|fish|shrimp|bacon|sausage|meat)/.test(s)) return "Meat & Seafood";
+  if (/(bread|sourdough|naan|flatbread|pasta|spaghetti|rice|noodle|flour|granola|oat)/.test(s)) return "Bakery & Grains";
+  if (/(sugar|cocoa|chocolate|honey|soy|oil|salt|pepper|spice|paste|sauce|baking|chili|vinegar)/.test(s)) return "Pantry & Spices";
+  return "Other";
+}
+
+function formatListText(a, u, n) {
+  return `${a ? fmt(a) + " " : ""}${u ? u + " " : ""}${n}`.trim();
+}
+
+function addIngredientsToShoppingList(items, recipeTitle) {
+  let added = 0, merged = 0;
+  items.forEach(item => {
+    const name = (item.n || "").trim();
+    if (!name) return;
+    const amt = item.a ? Number(item.a) : 0;
+    const unit = (item.u || "").trim();
+    const normName = name.toLowerCase();
+    const normUnit = unit.toLowerCase();
+
+    const existing = st.list.find(x =>
+      !x.done &&
+      x.n &&
+      x.n.toLowerCase() === normName &&
+      (x.u || "").toLowerCase() === normUnit &&
+      amt > 0 && x.a > 0
+    );
+
+    if (existing) {
+      existing.a = Math.round((Number(existing.a) + amt) * 100) / 100;
+      existing.t = formatListText(existing.a, existing.u, existing.n);
+      if (recipeTitle && existing.recipe && !existing.recipe.includes(recipeTitle)) {
+        existing.recipe += ", " + recipeTitle;
+      }
+      merged++;
+    } else {
+      const t = formatListText(amt, unit, name);
+      if (!amt && st.list.some(x => !x.done && x.t.toLowerCase() === t.toLowerCase())) return;
+      st.list.push({
+        t,
+        done: false,
+        n: name,
+        a: amt || 0,
+        u: unit,
+        recipe: recipeTitle || "",
+        aisle: guessAisle(name)
+      });
+      added++;
+    }
+  });
+  persist();
+  toast(`Added ${added + merged} item${added + merged === 1 ? "" : "s"} to list`, "View list", "list");
+}
+
+function parseQuickItem(raw) {
+  const txt = raw.trim();
+  if (!txt) return null;
+  const m = txt.match(/^(\d+(?:\.\d+)?)\s*(g|kg|ml|l|tsp|tbsp|cup|cups|oz|lb|pinch|cloves|slices)?\s+(.+)$/i);
+  if (m) {
+    const a = Number(m[1]);
+    const u = m[2] || "";
+    const n = m[3].trim();
+    return { t: txt, done: false, a, u, n, aisle: guessAisle(n), recipe: "" };
+  }
+  return { t: txt, done: false, a: 0, u: "", n: txt, aisle: guessAisle(txt), recipe: "" };
+}
+
+function view() {
+  return location.hash.slice(1) || "home";
+}
+
+function mediaHtml(r, lazy) {
+  if (!r.photo) return esc(r.emoji || "🍽️");
+  return `<img class="photo-img" src="${esc(r.photo)}" alt="${esc(r.title)}"${lazy ? ' loading="lazy"' : ""} onerror="this.style.display='none';this.nextElementSibling.style.display='inline'"><span style="display:none">${esc(r.emoji || "🍽️")}</span>`;
+}
+
+function card(r) {
+  const avg = st.rate[r.id] ? ` · ★${st.rate[r.id]}` : "";
+  const saved = st.saved.includes(r.id) ? " · ❤️" : "";
+  return `<div class="card" onclick="location.hash='r-${esc(r.id)}'">
+    <div class="thumb" style="background:${esc(r.color || "#ffd9a8")}">
+      ${mediaHtml(r, true)}
+      <span class="badge">⏱ ${esc(r.time)} min</span>
+      ${r.custom ? `<span class="badge-r">Custom</span>` : ""}
+    </div>
+    <div class="cb">
+      <h3>${esc(r.title)}</h3>
+      <div class="mut">${esc((r.tags || []).join(" · "))}${saved}${avg}</div>
+    </div>
+  </div>`;
+}
+
+function filtered() {
+  const q = query.trim().toLowerCase();
+  return recipes.filter(r =>
+    (tag === "All" || (r.tags || []).includes(tag)) &&
+    (!q || (
+      (r.title || "") + " " +
+      (r.desc || "") + " " +
+      (r.tags || []).join(" ") + " " +
+      (r.ingredients || []).map(i => i.n).join(" ")
+    ).toLowerCase().includes(q))
+  );
+}
+
+function updateNav(v) {
+  ["home", "add", "saved", "list"].forEach(k => {
+    const el = $("#n-" + k);
+    if (!el) return;
+    const on = v === k || (k === "home" && v.startsWith("r-")) || (k === "add" && v.startsWith("edit-"));
+    el.classList.toggle("on", on);
+  });
+  const pending = st.list.filter(x => !x.done).length;
+  const badge = $("#list-badge");
+  if (badge) {
+    badge.style.display = pending ? "inline-block" : "none";
+    badge.textContent = pending > 99 ? "99+" : String(pending);
+  }
+}
+
+function render() {
+  const v = view();
+  const app = $("#app");
+  updateNav(v);
+  if (!ready) return;
+
+  if (v === "add") {
+    return renderRecipeForm(null);
+  }
+  if (v.startsWith("edit-")) {
+    const target = recipes.find(x => x.id === v.slice(5));
+    if (!target) {
+      app.innerHTML = '<div class="empty">Recipe not found.</div>';
+      return;
+    }
+    return renderRecipeForm(target);
+  }
+  if (v.startsWith("r-")) {
+    const r = recipes.find(x => x.id === v.slice(2));
+    if (!r) {
+      app.innerHTML = '<div class="empty">Recipe not found. <a href="#home">Back home</a></div>';
+      return;
+    }
+    return detail(r);
+  }
+  if (v === "saved") {
+    const l = recipes.filter(r => st.saved.includes(r.id));
+    app.innerHTML = `<div class="between"><h2 style="margin:6px 0">Saved recipes (${l.length})</h2></div>` +
+      (l.length ? `<div class="grid">${l.map(card).join("")}</div>` : '<div class="empty">Tap ❤️ on any recipe to save it here.</div>');
+    return;
+  }
+  if (v === "list") {
+    return renderShoppingList();
+  }
+
+  const l = filtered();
+  app.innerHTML = `
+    <div class="chips">${TAGS.map(t => `<button class="chip ${t === tag ? "on" : ""}" data-t="${esc(t)}">${esc(t)}</button>`).join("")}</div>
+    ${l.length ? `<div class="grid">${l.map(card).join("")}</div>` :
+      `<div class="empty">${recipes.length ? "No recipes match your filter." : "No recipes yet. Tap + Add Recipe to create one!"}</div>`}
+  `;
+  app.querySelectorAll(".chip").forEach(e => e.onclick = () => { tag = e.dataset.t; render(); });
+}
+
+function detail(r) {
+  const s = servings[r.id] || r.servings || 2;
+  const baseServings = r.servings || 2;
+  const f = s / baseServings;
+  const ck = checked[r.id] || (checked[r.id] = []);
+  const sv = st.saved.includes(r.id);
+  const rt = st.rate[r.id] || 0;
+  const ings = r.ingredients || [];
+
+  if (!ingSelect[r.id]) {
+    ingSelect[r.id] = new Set(ings.map((_, i) => i));
+  }
+  const selSet = ingSelect[r.id];
+  const selectedCount = ings.filter((_, i) => selSet.has(i)).length;
+
+  $("#app").innerHTML = `
+    <div class="between" style="margin-bottom:10px">
+      <a href="#home" class="mut" style="text-decoration:none;font-weight:600">← Back to recipes</a>
+      <div class="row" style="margin:0">
+        <button class="btn alt sm" id="edit-r">✏️ Edit</button>
+        <button class="btn danger sm" id="del-r">🗑 Delete</button>
+      </div>
+    </div>
+
+    <div class="hero" style="background:${esc(r.color || "#ffd9a8")}">
+      ${mediaHtml(r, false)}
+    </div>
+
+    <h1 style="margin:4px 0">${esc(r.title)}</h1>
+    <p class="mut" style="margin:4px 0 10px">${esc(r.desc)}</p>
+
+    <div class="row">
+      <span class="chip">⏱ ${esc(r.time)} min</span>
+      <span class="chip">${esc(r.difficulty || "Easy")}</span>
+      ${(r.tags || []).map(t => `<span class="chip">${esc(t)}</span>`).join("")}
+    </div>
+
+    <div class="row">
+      <button class="btn" id="sv">${sv ? "❤️ Saved" : "🤍 Save"}</button>
+      <button class="btn alt" id="gl">🛒 Add ${selectedCount === ings.length ? "all" : selectedCount} to list</button>
+      <button class="btn alt" id="ph">📷 ${r.photo ? "Change" : "Add"} photo</button>
+      <span class="stars">${[1,2,3,4,5].map(n => `<button data-r="${n}" aria-label="Rate ${n}">${n <= rt ? "★" : "☆"}</button>`).join("")}</span>
+    </div>
+
+    <div class="between" style="margin-top:16px">
+      <h2 style="margin:0">Ingredients</h2>
+      <div class="row" style="margin:0">
+        <button class="btn alt sm" id="m">−</button>
+        <b>${s} servings</b>
+        <button class="btn alt sm" id="p">+</button>
+      </div>
+    </div>
+
+    <div class="row" style="margin:6px 0 2px">
+      <span class="mut" style="font-size:13px">Select ingredients for shopping list:</span>
+      <button class="btn alt sm" id="sel-toggle">${selectedCount === ings.length ? "Deselect all" : "Select all"}</button>
+    </div>
+
+    <ul class="ing">
+      ${ings.map((i, idx) => `
+        <li>
+          <label>
+            <input type="checkbox" class="ing-ck" data-idx="${idx}" ${selSet.has(idx) ? "checked" : ""}>
+            <span><b>${i.a ? fmt(i.a * f) : ""} ${esc(i.u || "")}</b> ${esc(i.n)}</span>
+          </label>
+        </li>
+      `).join("")}
+    </ul>
+
+    <h2>Preparation</h2>
+    ${(r.steps || []).map((t, i) => `
+      <div class="step ${ck.includes(i) ? "done" : ""}" data-s="${i}">
+        <b>${i + 1}</b>
+        <p>${esc(t)}</p>
+      </div>
+    `).join("")}
+  `;
+
+  $("#sv").onclick = () => {
+    st.saved = sv ? st.saved.filter(x => x !== r.id) : [...st.saved, r.id];
+    persist();
+  };
+
+  $("#gl").onclick = () => {
+    const chosen = ings
+      .filter((_, idx) => selSet.has(idx))
+      .map(i => ({ n: i.n, a: i.a ? i.a * f : 0, u: i.u || "" }));
+    if (!chosen.length) {
+      toast("Select at least one ingredient first");
+      return;
+    }
+    addIngredientsToShoppingList(chosen, r.title);
+  };
+
+  $("#sel-toggle").onclick = () => {
+    if (selectedCount === ings.length) selSet.clear();
+    else ings.forEach((_, idx) => selSet.add(idx));
+    render();
+  };
+
+  $("#app").querySelectorAll(".ing-ck").forEach(cb => {
+    cb.onchange = () => {
+      const idx = +cb.dataset.idx;
+      if (cb.checked) selSet.add(idx);
+      else selSet.delete(idx);
+      render();
+    };
+  });
+
+  $("#ph").onclick = () => {
+    const fInp = document.createElement("input");
+    fInp.type = "file";
+    fInp.accept = "image/*";
+    fInp.onchange = async () => {
+      const file = fInp.files[0];
+      if (!file) return;
+      const phBtn = $("#ph");
+      phBtn.textContent = "Uploading…";
+      try {
+        let photoUrl = "";
+        if (assets && db) {
+          const a = await assets.upload(file);
+          photoUrl = a.url;
+          await db.doc("recipes/" + r.id).update({ photo: photoUrl });
+        } else {
+          photoUrl = await resizeImageToDataURL(file, 800);
+          r.photo = photoUrl;
+          saveLocalRecipes(recipes);
+          render();
+        }
+        toast("Photo updated");
+      } catch {
+        phBtn.textContent = "Upload failed";
+      }
+    };
+    fInp.click();
+  };
+
+  $("#m").onclick = () => { servings[r.id] = Math.max(1, s - 1); render(); };
+  $("#p").onclick = () => { servings[r.id] = s + 1; render(); };
+  $("#edit-r").onclick = () => { formDraft = null; location.hash = "edit-" + r.id; };
+  $("#del-r").onclick = async () => {
+    if (!confirm(`Delete "${r.title}"?`)) return;
+    await deleteRecipe(r.id);
+    toast("Recipe deleted");
+    location.hash = "home";
+  };
+
+  document.querySelectorAll("[data-r]").forEach(e => {
+    e.onclick = () => { st.rate[r.id] = +e.dataset.r; persist(); };
+  });
+  document.querySelectorAll(".step").forEach(e => {
+    e.onclick = () => {
+      const i = +e.dataset.s;
+      checked[r.id] = ck.includes(i) ? ck.filter(x => x !== i) : [...ck, i];
+      render();
+    };
+  });
+}
+
+function resizeImageToDataURL(file, maxW) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = reject;
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = reject;
+      img.onload = () => {
+        const scale = Math.min(1, maxW / img.width);
+        const w = Math.round(img.width * scale);
+        const h = Math.round(img.height * scale);
+        const cv = document.createElement("canvas");
+        cv.width = w;
+        cv.height = h;
+        cv.getContext("2d").drawImage(img, 0, 0, w, h);
+        resolve(cv.toDataURL("image/jpeg", 0.78));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function renderRecipeForm(existing) {
+  const isEdit = Boolean(existing);
+  if (!formDraft || formDraft._key !== (existing ? existing.id : "__new__")) {
+    formDraft = existing ? {
+      _key: existing.id,
+      id: existing.id,
+      title: existing.title || "",
+      desc: existing.desc || "",
+      emoji: existing.emoji || "🍝",
+      color: existing.color || COLORS[0],
+      photo: existing.photo || "",
+      time: existing.time || 20,
+      servings: existing.servings || 2,
+      difficulty: existing.difficulty || "Easy",
+      tags: [...(existing.tags || [])],
+      ingredients: (existing.ingredients || []).length
+        ? existing.ingredients.map(i => ({ a: i.a ?? "", u: i.u || "", n: i.n || "" }))
+        : [{ a: "", u: "", n: "" }],
+      steps: (existing.steps || []).length ? [...existing.steps] : [""]
+    } : {
+      _key: "__new__",
+      id: "",
+      title: "",
+      desc: "",
+      emoji: "🍽️",
+      color: COLORS[0],
+      photo: "",
+      time: 25,
+      servings: 2,
+      difficulty: "Easy",
+      tags: ["Dinner"],
+      ingredients: [{ a: "", u: "", n: "" }, { a: "", u: "", n: "" }, { a: "", u: "", n: "" }],
+      steps: ["", ""]
+    };
+  }
+
+  const d = formDraft;
+  $("#app").innerHTML = `
+    <div class="between" style="margin-bottom:10px">
+      <h2 style="margin:0">${isEdit ? "Edit Recipe" : "Add New Recipe"}</h2>
+      <a href="#${isEdit ? "r-" + esc(existing.id) : "home"}" class="btn alt sm" style="text-decoration:none">Cancel</a>
+    </div>
+    <div id="form-err"></div>
+
+    <div class="panel">
+      <div class="field">
+        <label>Recipe Title *</label>
+        <input id="f-title" class="inp" placeholder="e.g. Spicy Garlic Noodles" value="${esc(d.title)}">
+      </div>
+      <div class="field">
+        <label>Short Description</label>
+        <input id="f-desc" class="inp" placeholder="A quick description of the dish" value="${esc(d.desc)}">
+      </div>
+      <div class="cols-3">
+        <div class="field">
+          <label>Time (min)</label>
+          <input id="f-time" class="inp" type="number" min="1" value="${esc(d.time)}">
+        </div>
+        <div class="field">
+          <label>Servings</label>
+          <input id="f-serv" class="inp" type="number" min="1" value="${esc(d.servings)}">
+        </div>
+        <div class="field">
+          <label>Difficulty</label>
+          <select id="f-diff" class="sel">
+            ${["Easy", "Medium", "Hard"].map(x => `<option ${d.difficulty === x ? "selected" : ""}>${x}</option>`).join("")}
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Categories</label>
+        <div class="row" style="margin:0">
+          ${RECIPE_TAGS.map(t => `<button type="button" class="chip f-tag ${d.tags.includes(t) ? "on" : ""}" data-t="${esc(t)}">${esc(t)}</button>`).join("")}
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Icon & Card Color</label>
+        <div class="emoji-pick" style="margin-bottom:10px">
+          ${EMOJIS.map(em => `<button type="button" class="emoji-btn ${d.emoji === em ? "on" : ""}" data-em="${esc(em)}">${esc(em)}</button>`).join("")}
+          <input id="f-emoji" class="inp" style="width:68px;text-align:center" maxlength="4" value="${esc(d.emoji)}">
+        </div>
+        <div class="swatches">
+          ${COLORS.map(c => `<button type="button" class="swatch ${d.color === c ? "on" : ""}" data-c="${esc(c)}" style="background:${esc(c)}"></button>`).join("")}
+        </div>
+      </div>
+
+      <div class="field" style="margin-bottom:0">
+        <label>Photo (optional)</label>
+        ${d.photo ? `<img class="photo-preview" src="${esc(d.photo)}" alt="Recipe preview">` : ""}
+        <div class="row" style="margin:0">
+          <button type="button" class="btn alt sm" id="f-photo-btn">📷 ${d.photo ? "Change photo" : "Upload photo"}</button>
+          ${d.photo ? `<button type="button" class="btn danger sm" id="f-photo-rm">Remove photo</button>` : ""}
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="between" style="margin-bottom:8px">
+        <h3 style="margin:0">Ingredients *</h3>
+        <button type="button" class="btn alt sm" id="add-ing">+ Add ingredient</button>
+      </div>
+      <div id="ing-list">
+        ${d.ingredients.map((ing, idx) => `
+          <div class="ing-row" data-idx="${idx}">
+            <input class="inp i-a" type="number" step="any" min="0" placeholder="Qty" value="${esc(ing.a)}">
+            <select class="sel i-u">
+              ${UNITS.map(u => `<option value="${esc(u)}" ${ing.u === u ? "selected" : ""}>${u || "unit"}</option>`).join("")}
+            </select>
+            <input class="inp i-n" placeholder="Ingredient name (e.g. garlic)" value="${esc(ing.n)}">
+            <button type="button" class="btn alt sm rm-ing" data-idx="${idx}" title="Remove">✕</button>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="between" style="margin-bottom:8px">
+        <h3 style="margin:0">Preparation Steps *</h3>
+        <button type="button" class="btn alt sm" id="add-step">+ Add step</button>
+      </div>
+      <div id="step-list">
+        ${d.steps.map((stTxt, idx) => `
+          <div class="step-row" data-idx="${idx}">
+            <div class="step-num">${idx + 1}</div>
+            <textarea class="ta s-txt" placeholder="Describe step ${idx + 1}…">${esc(stTxt)}</textarea>
+            <button type="button" class="btn alt sm rm-step" data-idx="${idx}" title="Remove">✕</button>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+
+    <div class="row">
+      <button type="button" class="btn" id="save-recipe" style="flex:1">${isEdit ? "Save Changes" : "Publish Recipe"}</button>
+    </div>
+  `;
+
+  function syncDraftFromDom() {
+    d.title = $("#f-title").value;
+    d.desc = $("#f-desc").value;
+    d.time = Number($("#f-time").value) || 15;
+    d.servings = Number($("#f-serv").value) || 2;
+    d.difficulty = $("#f-diff").value;
+    d.emoji = $("#f-emoji").value || "🍽️";
+    d.ingredients = Array.from(document.querySelectorAll(".ing-row")).map(row => ({
+      a: row.querySelector(".i-a").value,
+      u: row.querySelector(".i-u").value,
+      n: row.querySelector(".i-n").value
+    }));
+    d.steps = Array.from(document.querySelectorAll(".s-txt")).map(ta => ta.value);
+  }
+
+  $("#app").querySelectorAll(".f-tag").forEach(btn => {
+    btn.onclick = () => {
+      syncDraftFromDom();
+      const t = btn.dataset.t;
+      d.tags = d.tags.includes(t) ? d.tags.filter(x => x !== t) : [...d.tags, t];
+      render();
+    };
+  });
+  $("#app").querySelectorAll(".emoji-btn").forEach(btn => {
+    btn.onclick = () => {
+      syncDraftFromDom();
+      d.emoji = btn.dataset.em;
+      render();
+    };
+  });
+  $("#app").querySelectorAll(".swatch").forEach(btn => {
+    btn.onclick = () => {
+      syncDraftFromDom();
+      d.color = btn.dataset.c;
+      render();
+    };
+  });
+  $("#f-photo-btn").onclick = () => {
+    syncDraftFromDom();
+    const fInp = document.createElement("input");
+    fInp.type = "file";
+    fInp.accept = "image/*";
+    fInp.onchange = async () => {
+      const file = fInp.files[0];
+      if (!file) return;
+      try {
+        if (assets && db) {
+          const a = await assets.upload(file);
+          d.photo = a.url;
+        } else {
+          d.photo = await resizeImageToDataURL(file, 800);
+        }
+        render();
+      } catch {
+        toast("Could not load photo");
+      }
+    };
+    fInp.click();
+  };
+  const rmPh = $("#f-photo-rm");
+  if (rmPh) rmPh.onclick = () => { syncDraftFromDom(); d.photo = ""; render(); };
+
+  $("#add-ing").onclick = () => {
+    syncDraftFromDom();
+    d.ingredients.push({ a: "", u: "", n: "" });
+    render();
+  };
+  $("#app").querySelectorAll(".rm-ing").forEach(btn => {
+    btn.onclick = () => {
+      syncDraftFromDom();
+      if (d.ingredients.length > 1) d.ingredients.splice(+btn.dataset.idx, 1);
+      render();
+    };
+  });
+
+  $("#add-step").onclick = () => {
+    syncDraftFromDom();
+    d.steps.push("");
+    render();
+  };
+  $("#app").querySelectorAll(".rm-step").forEach(btn => {
+    btn.onclick = () => {
+      syncDraftFromDom();
+      if (d.steps.length > 1) d.steps.splice(+btn.dataset.idx, 1);
+      render();
+    };
+  });
+
+  $("#save-recipe").onclick = async () => {
+    syncDraftFromDom();
+    const cleanIngs = d.ingredients
+      .map(i => ({ n: i.n.trim(), a: i.a === "" ? 0 : Number(i.a), u: i.u || "" }))
+      .filter(i => i.n);
+    const cleanSteps = d.steps.map(s => s.trim()).filter(Boolean);
+    const title = d.title.trim();
+
+    if (!title || !cleanIngs.length || !cleanSteps.length) {
+      $("#form-err").innerHTML = `<div class="err">Please add a recipe title, at least one ingredient, and at least one step.</div>`;
+      scrollTo(0, 0);
+      return;
+    }
+
+    const payload = {
+      title,
+      desc: d.desc.trim() || "Homemade favorite.",
+      emoji: d.emoji.trim() || "🍽️",
+      color: d.color || COLORS[0],
+      photo: d.photo || "",
+      time: Math.max(1, Number(d.time) || 20),
+      servings: Math.max(1, Number(d.servings) || 2),
+      difficulty: d.difficulty || "Easy",
+      tags: d.tags.length ? d.tags : ["Dinner"],
+      ingredients: cleanIngs,
+      steps: cleanSteps,
+      custom: existing ? Boolean(existing.custom) : true
+    };
+
+    const savedId = await saveRecipe(payload, existing ? existing.id : null);
+    formDraft = null;
+    toast(isEdit ? "Recipe updated!" : "Recipe added!");
+    location.hash = "r-" + savedId;
+  };
+}
+
+async function saveRecipe(payload, existingId) {
+  if (db) {
+    if (existingId) {
+      await db.doc("recipes/" + existingId).set(payload);
+      return existingId;
+    } else {
+      const ref = await db.collection("recipes").add(payload);
+      return ref.id;
+    }
+  }
+  const id = existingId || ("custom-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6));
+  const idx = recipes.findIndex(r => r.id === id);
+  const doc = { id, ...payload };
+  if (idx >= 0) recipes[idx] = doc;
+  else recipes.unshift(doc);
+  saveLocalRecipes(recipes);
+  return id;
+}
+
+async function deleteRecipe(id) {
+  if (db) {
+    await db.doc("recipes/" + id).delete();
+  } else {
+    recipes = recipes.filter(r => r.id !== id);
+    saveLocalRecipes(recipes);
+  }
+  st.saved = st.saved.filter(x => x !== id);
+  delete st.rate[id];
+  persist(true);
+}
+
+function renderShoppingList() {
+  const total = st.list.length;
+  const doneCount = st.list.filter(x => x.done).length;
+  const pct = total ? Math.round((doneCount / total) * 100) : 0;
+
+  let groups = [];
+  if (listGroup === "aisle") {
+    const map = {};
+    st.list.forEach((x, idx) => {
+      const k = x.aisle || guessAisle(x.n || x.t);
+      (map[k] || (map[k] = [])).push({ x, idx });
+    });
+    const order = ["Produce", "Dairy & Eggs", "Meat & Seafood", "Bakery & Grains", "Pantry & Spices", "Other"];
+    groups = order.filter(k => map[k]).map(k => ({ title: k, items: map[k] }));
+  } else if (listGroup === "recipe") {
+    const map = {};
+    st.list.forEach((x, idx) => {
+      const k = x.recipe || "Custom items";
+      (map[k] || (map[k] = [])).push({ x, idx });
+    });
+    groups = Object.keys(map).map(k => ({ title: k, items: map[k] }));
+  } else {
+    groups = [{ title: "", items: st.list.map((x, idx) => ({ x, idx })) }];
+  }
+
+  const rowHtml = ({ x, idx }) => `
+    <div class="li ${x.done ? "done" : ""}">
+      <input type="checkbox" ${x.done ? "checked" : ""} data-i="${idx}" class="tg">
+      <div class="li-txt" style="flex:1">
+        <div>${esc(x.t)}</div>
+        ${x.recipe ? `<div class="mut" style="font-size:12px">From: ${esc(x.recipe)}</div>` : ""}
+      </div>
+      ${x.a > 0 && x.n ? `
+        <button class="btn alt sm qty-m" data-i="${idx}" title="Decrease">−</button>
+        <button class="btn alt sm qty-p" data-i="${idx}" title="Increase">+</button>
+      ` : ""}
+      <button class="btn alt sm del-i" data-d="${idx}" title="Remove">✕</button>
+    </div>
+  `;
+
+  $("#app").innerHTML = `
+    <div class="between">
+      <h2 style="margin:4px 0">Shopping list</h2>
+      ${total ? `<span class="pill">${doneCount} / ${total} checked</span>` : ""}
+    </div>
+
+    ${total ? `<div class="prog"><div style="width:${pct}%"></div></div>` : ""}
+
+    <div class="row">
+      <input id="ni" class="search" style="margin:0;flex:1" placeholder="Add an item (e.g. 2 cups milk or apples)">
+      <button class="btn" id="add-item">Add</button>
+    </div>
+
+    ${total ? `
+      <div class="row" style="margin-top:6px">
+        <span class="mut" style="font-size:13px">Group:</span>
+        <button class="chip ${listGroup === "all" ? "on" : ""}" data-grp="all">All</button>
+        <button class="chip ${listGroup === "aisle" ? "on" : ""}" data-grp="aisle">By Aisle</button>
+        <button class="chip ${listGroup === "recipe" ? "on" : ""}" data-grp="recipe">By Recipe</button>
+      </div>
+      ${groups.map(g => `
+        ${g.title ? `<div class="sec-title">${esc(g.title)} (${g.items.length})</div>` : ""}
+        ${g.items.map(rowHtml).join("")}
+      `).join("")}
+      <div class="row" style="margin-top:16px">
+        <button class="btn alt sm" id="copy-list">📋 Copy unchecked</button>
+        ${doneCount ? `<button class="btn alt sm" id="clr">Clear checked (${doneCount})</button>` : ""}
+        ${doneCount ? `<button class="btn alt sm" id="uncheck">Uncheck all</button>` : ""}
+        <button class="btn danger sm" id="clr-all">Clear all</button>
+      </div>
+    ` : '<div class="empty">Your list is empty. Add items above or tap 🛒 on any recipe.</div>'}
+  `;
+
+  const submitNewItem = () => {
+    const inp = $("#ni");
+    const parsed = parseQuickItem(inp.value);
+    if (!parsed) return;
+    if (parsed.a > 0) {
+      addIngredientsToShoppingList([parsed], "");
+    } else {
+      st.list.push(parsed);
+      persist();
+    }
+  };
+  $("#add-item").onclick = submitNewItem;
+  $("#ni").onkeydown = e => { if (e.key === "Enter") submitNewItem(); };
+
+  $("#app").querySelectorAll("[data-grp]").forEach(b => {
+    b.onclick = () => { listGroup = b.dataset.grp; render(); };
+  });
+  $("#app").querySelectorAll(".tg").forEach(e => {
+    e.onchange = () => { st.list[+e.dataset.i].done = e.checked; persist(); };
+  });
+  $("#app").querySelectorAll(".qty-m").forEach(b => {
+    b.onclick = () => {
+      const it = st.list[+b.dataset.i];
+      if (!it) return;
+      const step = it.a >= 100 ? 50 : it.a >= 10 ? 5 : 1;
+      it.a = Math.max(step, Math.round((it.a - step) * 100) / 100);
+      it.t = formatListText(it.a, it.u, it.n);
+      persist();
+    };
+  });
+  $("#app").querySelectorAll(".qty-p").forEach(b => {
+    b.onclick = () => {
+      const it = st.list[+b.dataset.i];
+      if (!it) return;
+      const step = it.a >= 100 ? 50 : it.a >= 10 ? 5 : 1;
+      it.a = Math.round((it.a + step) * 100) / 100;
+      it.t = formatListText(it.a, it.u, it.n);
+      persist();
+    };
+  });
+  $("#app").querySelectorAll(".del-i").forEach(e => {
+    e.onclick = () => { st.list.splice(+e.dataset.d, 1); persist(); };
+  });
+
+  const copyBtn = $("#copy-list");
+  if (copyBtn) copyBtn.onclick = async () => {
+    const lines = st.list.filter(x => !x.done).map(x => "- " + x.t);
+    if (!lines.length) return toast("Nothing unchecked to copy");
+    try {
+      await navigator.clipboard.writeText(lines.join("\n"));
+      toast("Copied list to clipboard");
+    } catch {
+      toast("Copy not permitted in this browser");
+    }
+  };
+  const clr = $("#clr");
+  if (clr) clr.onclick = () => { st.list = st.list.filter(x => !x.done); persist(); };
+  const unchk = $("#uncheck");
+  if (unchk) unchk.onclick = () => { st.list.forEach(x => { x.done = false; }); persist(); };
+  const clrAll = $("#clr-all");
+  if (clrAll) clrAll.onclick = () => {
+    if (confirm("Clear your entire shopping list?")) { st.list = []; persist(); }
+  };
+}
+
+$("#hdr-add").onclick = () => { formDraft = null; location.hash = "add"; };
+$("#q").oninput = e => {
+  query = e.target.value;
+  if (view() !== "home") location.hash = "home";
+  else render();
+};
+addEventListener("hashchange", () => { render(); scrollTo(0, 0); });
+
+(async () => {
+  const timer = setTimeout(() => {
+    if (!ready) {
+      recipes = loadLocalRecipes();
+      st = loadLocalState();
+      ready = true;
+      render();
+    }
+  }, 4000);
+
+  try {
+    if (typeof claude === "undefined") {
+      clearTimeout(timer);
+      recipes = loadLocalRecipes();
+      st = loadLocalState();
+      ready = true;
+      render();
+      return;
+    }
+
+    const u = await claude.use("user");
+    db = await claude.use("db");
+    assets = await claude.use("assets");
+
+    if (!db) {
+      clearTimeout(timer);
+      recipes = loadLocalRecipes();
+      st = loadLocalState();
+      ready = true;
+      render();
+      return;
+    }
+
+    const id = u ? await u.id() : null;
+    if (id) {
+      stRef = db.doc("data/users/" + id + "/state");
+      const s = await stRef.get();
+      if (s.exists) st = Object.assign({ saved: [], list: [], rate: {} }, s.data());
+    } else {
+      st = loadLocalState();
+    }
+
+    db.collection("recipes").onSnapshot(
+      q => {
+        clearTimeout(timer);
+        const docs = q.docs.map(d => ({ id: d.id, ...d.data() }));
+        recipes = docs.length ? docs : loadLocalRecipes();
+        ready = true;
+        render();
+      },
+      () => {
+        clearTimeout(timer);
+        recipes = loadLocalRecipes();
+        ready = true;
+        render();
+      }
+    );
+  } catch {
+    clearTimeout(timer);
+    recipes = loadLocalRecipes();
+    st = loadLocalState();
+    ready = true;
+    render();
+  }
+})();
+
+render();
+</script>
+</body>
+</html>
